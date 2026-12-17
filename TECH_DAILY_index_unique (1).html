@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>TECH DAILY</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--line:#263247;--text:#f4f6fb;--muted:#9aa7ba;--accent:#8b9cff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#1b2850 0,transparent 36%),var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+header,main,footer{max-width:980px;margin:auto;padding-left:22px;padding-right:22px}header{display:flex;align-items:center;justify-content:space-between;padding-top:26px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h1,h2,h3{margin:6px 0}h1{font-size:23px;letter-spacing:1.5px}h1 span{color:var(--accent)}.eyebrow{font-size:10px;letter-spacing:1.8px;font-weight:bold;color:var(--accent);margin:0}
+.live{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:8px 11px}.intro{padding:42px 0 25px}.intro h2{font-size:clamp(29px,7vw,48px);letter-spacing:-1.8px}.intro h2 em{color:var(--accent);font-style:normal}.muted{color:var(--muted);line-height:1.55;font-size:13px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.filters{display:flex;gap:7px;flex-wrap:wrap}.filters button,.refresh,.reset{background:#151e30;border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:22px;font:inherit;font-size:12px}.filters button.active{background:#dce2ff;color:#11182a}.status{font-size:11px;color:#e3b86e;margin:16px 0}
+.feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:13px}.article{background:linear-gradient(145deg,#151f32,#101725);border:1px solid var(--line);border-radius:17px;padding:18px;display:flex;flex-direction:column;min-height:210px}.meta{display:flex;justify-content:space-between;color:var(--accent);font-size:10px;font-weight:bold;letter-spacing:1px}.article h3{font-size:19px;line-height:1.25;margin:15px 0 8px}.article p{font-size:13px;color:var(--muted);line-height:1.55;margin:0 0 16px}.votes{display:flex;gap:8px;margin-top:auto}.votes button{background:#0b1220;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:8px 12px}.votes button.selected{border-color:var(--accent);background:#263252}
+.profile{margin:30px 0 25px;padding:20px;border:1px solid var(--line);border-radius:17px;background:#0e1524}.profile h3{font-size:19px}.reset{margin:8px 0}.profile #profileText{margin-bottom:0}footer{padding-top:12px;padding-bottom:28px;color:#647188;font-size:11px}
+</style>
+</head>
+<body>
+<header><div><div class="eyebrow">TON BRIEFING TECHNOLOGIQUE</div><h1>TECH<span> DAILY</span></h1></div><div class="live">● ÉDITION DÉMO</div></header>
+<main>
+<section class="intro"><p class="eyebrow">L'ESSENTIEL DE LA TECH</p><h2>La technologie, <em>sans le bruit.</em></h2><p class="muted">Une sélection de démonstration personnalisable selon tes intérêts.</p></section>
+<div class="toolbar"><div id="filters" class="filters"></div><button id="refresh" class="refresh">↻ Actualiser</button></div>
+<p id="status" class="status">Exemples de démonstration — pas de vraies actualités en direct.</p>
+<section id="feed" class="feed"></section>
+<section class="profile"><p class="eyebrow">TON PROFIL</p><h3>Ta sélection évolue avec toi</h3><p class="muted">Tes appréciations sont enregistrées sur cet appareil.</p><button id="reset" class="reset">Réinitialiser mes votes</button><p id="profileText" class="muted"></p></section>
+</main><footer>TECH DAILY · Prototype personnel</footer>
+<script>
+const articles=[
+{id:1,category:"IA",tag:"INTELLIGENCE ARTIFICIELLE",title:"Les assistants IA deviennent plus polyvalents",desc:"Les nouveaux assistants cherchent à mieux combiner recherche, rédaction et compréhension de documents. Exemple de sujet à suivre."},
+{id:2,category:"Lunettes",tag:"OBJETS CONNECTÉS",title:"Les lunettes connectées gagnent en ambition",desc:"Caméras, commandes vocales et fonctions d'IA transforment progressivement les lunettes en assistants du quotidien."},
+{id:3,category:"3D",tag:"FABRICATION",title:"L'impression 3D devient plus accessible",desc:"Des machines plus simples à utiliser permettent aux débutants de fabriquer des pièces utiles et des prototypes à la maison."},
+{id:4,category:"Robotique",tag:"ROBOTIQUE",title:"Les robots apprennent à mieux manipuler les objets",desc:"La recherche progresse sur la perception, la préhension et l'adaptation des robots à des environnements réels."},
+{id:5,category:"VR",tag:"RÉALITÉ IMMERSIVE",title:"La réalité mixte cherche ses usages quotidiens",desc:"Les fabricants explorent de nouvelles façons de mêler informations numériques et environnement réel."},
+{id:6,category:"Smartphones",tag:"MOBILES",title:"Les smartphones misent sur les fonctions intelligentes",desc:"Photo, traduction et organisation personnelle font partie des domaines où les fonctions d'IA se développent."},
+{id:7,category:"Informatique",tag:"INFORMATIQUE",title:"Les ordinateurs évoluent avec les puces spécialisées",desc:"Les processeurs récents intègrent davantage de capacités dédiées aux tâches d'intelligence artificielle."},
+{id:8,category:"Startups",tag:"INNOVATION",title:"Les jeunes entreprises testent de nouveaux usages",desc:"Des startups explorent des produits mêlant logiciel, matériel et automatisation."}
+];
+const categories=["Tout",...new Set(articles.map(a=>a.category))];let selected="Tout",votes={};
+try{votes=JSON.parse(localStorage.getItem("td_votes")||"{}")}catch(e){}
+const filters=document.querySelector("#filters"),feed=document.querySelector("#feed");
+function score(cat){return articles.filter(a=>a.category===cat).reduce((s,a)=>s+(votes[a.id]||0),0)}
+function hidden(cat){const v=articles.filter(a=>a.category===cat).map(a=>votes[a.id]).filter(Boolean);return v.filter(x=>x===-1).length>=3&&v.filter(x=>x===-1).length>v.filter(x=>x===1).length}
+function render(){
+filters.innerHTML=categories.map(c=>`<button class="${selected===c?'active':''}" data-cat="${c}">${c}</button>`).join("");
+filters.querySelectorAll("button").forEach(b=>b.onclick=()=>{selected=b.dataset.cat;render()});
+let list=articles.filter(a=>(selected==="Tout"||a.category===selected)&&!hidden(a.category));list.sort((a,b)=>score(b.category)-score(a.category));
+feed.innerHTML=list.map(a=>`<article class="article"><div class="meta"><span>${a.tag}</span><span>EXEMPLE</span></div><h3>${a.title}</h3><p>${a.desc}</p><div class="votes"><button data-id="${a.id}" data-v="1" class="${votes[a.id]===1?'selected':''}">👍 Utile</button><button data-id="${a.id}" data-v="-1" class="${votes[a.id]===-1?'selected':''}">👎 Pas utile</button></div></article>`).join("")||"<p class='muted'>Aucun sujet affiché dans cette catégorie pour le moment.</p>";
+feed.querySelectorAll(".votes button").forEach(b=>b.onclick=()=>{votes[b.dataset.id]=Number(b.dataset.v);try{localStorage.setItem("td_votes",JSON.stringify(votes))}catch(e){}render()});
+document.querySelector("#profileText").textContent=Object.values(votes).filter(v=>v===1).length+" appréciation(s) positive(s) · "+Object.values(votes).filter(v=>v===-1).length+" appréciation(s) négative(s).";
+}
+document.querySelector("#refresh").onclick=()=>document.querySelector("#status").textContent="Prototype actualisé. Les articles restent des exemples : aucun flux d'actualité en direct n'est encore connecté.";
+document.querySelector("#reset").onclick=()=>{votes={};try{localStorage.removeItem("td_votes")}catch(e){}render()};render();
+</script>
+</body></html>
